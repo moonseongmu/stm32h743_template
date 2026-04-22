@@ -5,13 +5,12 @@
 
 
 uint32_t ticks;
-uint8_t v_out;
 
 int main(void){
     clock_config();
     peripherals_init();
     __enable_irq();
-    tuning_word = freq_to_tuning_word(40000, 1000000);
+    tuning_word = freq_to_tuning_word(32768, 2000000);
     while (1)
     {
         gpio_toggle_pin(GPIOE, GPIO_Pin_3);
@@ -66,15 +65,14 @@ void tim14_init(void){
     SET_BIT(TIM14->CR1, TIM_CR1_ARPE); //arr preload enable
     SET_BIT(TIM14->DIER, TIM_DIER_UIE); //update interrupt enable
     WRITE_REG(TIM14->PSC, 0); //set perscaler to 0
-    WRITE_REG(TIM14->ARR, 200-1); //overflow at 400
+    WRITE_REG(TIM14->ARR, 100-1); //overflow at 400
     SET_BIT(TIM14->CR1, TIM_CR1_CEN); //enable counter
     NVIC_EnableIRQ(TIM8_TRG_COM_TIM14_IRQn); //enable interrupts for tim14
 }
 
 void TIM8_TRG_COM_TIM14_IRQHandler(void){
     CLEAR_BIT(TIM14->SR, TIM_SR_UIF);
-    v_out = dds(tuning_word);
-    dac_update(v_out);
+    dac_update(dds(tuning_word));
 
 }
 
